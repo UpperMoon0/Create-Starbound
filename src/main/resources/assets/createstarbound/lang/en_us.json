@@ -1,0 +1,13 @@
+{
+  "itemGroup.createstarbound": "Example Mod Tab",
+  "block.createstarbound.example_block": "Example Block",
+  "item.createstarbound.example_item": "Example Item",
+
+  "createstarbound.configuration.title": "Create: Starbound Configs",
+  "createstarbound.configuration.section.createstarbound.common.toml": "Create: Starbound Configs",
+  "createstarbound.configuration.section.createstarbound.common.toml.title": "Create: Starbound Configs",
+  "createstarbound.configuration.items": "Item List",
+  "createstarbound.configuration.logDirtBlock": "Log Dirt Block",
+  "createstarbound.configuration.magicNumberIntroduction": "Magic Number Text",
+  "createstarbound.configuration.magicNumber": "Magic Number"
+}
