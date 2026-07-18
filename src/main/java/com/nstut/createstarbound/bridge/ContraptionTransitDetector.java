@@ -1,13 +1,14 @@
 package com.nstut.createstarbound.bridge;
 
 import com.nstut.createstarbound.CreateStarbound;
+import com.nstut.createstarbound.Config;
 import com.nstut.createstarbound.bridge.compat.StellarisCompat;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
+import dev.ryanhcode.sable.companion.math.BoundingBox3dc;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
@@ -21,9 +22,7 @@ import java.util.List;
 @EventBusSubscriber(modid = CreateStarbound.MODID)
 public class ContraptionTransitDetector {
 
-    public static final double ASCEND_THRESHOLD = 512.0;
-    public static final double DESCEND_THRESHOLD = -10.0;
-    public static final double TRANSIT_Y_ALTITUDE = 600.0;
+    public static final double DESCEND_THRESHOLD = 0.0;
 
     @SubscribeEvent
     public static void onLevelTick(LevelTickEvent.Post event) {
@@ -40,23 +39,35 @@ public class ContraptionTransitDetector {
 
         for (SubLevel subLevel : container.getAllSubLevels()) {
             if (subLevel == null || subLevel.isRemoved()) continue;
+            if (!ContraptionTransferService.canTransfer(subLevel, serverLevel)) continue;
 
             double y = subLevel.logicalPose().position().y();
+            BoundingBox3dc bounds = subLevel.boundingBox();
+            double boundaryY = Config.ASCEND_THRESHOLD.getAsDouble();
             TransitDestination dest = null;
 
-            if (y >= ASCEND_THRESHOLD && SpaceRouteRegistry.isSurface(dimKey)) {
+            if (bounds.minY() >= boundaryY && SpaceRouteRegistry.isSurface(dimKey)) {
                 ResourceKey<Level> orbitKey = SpaceRouteRegistry.getOrbit(dimKey).orElse(null);
                 if (orbitKey != null) {
-                    dest = resolveDestination(orbitKey);
+                    TransitDestination orbit = resolveDestination(orbitKey);
+                    double relativeMinY = bounds.minY() - y;
+                    double orbitY = DESCEND_THRESHOLD + Config.TRANSITION_OFFSET.getAsDouble() - relativeMinY;
+                    dest = new TransitDestination(
+                            orbit.dimension(), orbit.gravityMPS2(), orbit.hasOxygen(), orbitY);
                 }
-            } else if (y <= DESCEND_THRESHOLD && SpaceRouteRegistry.isOrbit(dimKey)) {
+            } else if (bounds.maxY() <= DESCEND_THRESHOLD && SpaceRouteRegistry.isOrbit(dimKey)) {
                 ResourceKey<Level> surfaceKey = SpaceRouteRegistry.getSurface(dimKey).orElse(null);
                 if (surfaceKey != null) {
-                    dest = new TransitDestination(surfaceKey, 9.80665, true, TRANSIT_Y_ALTITUDE);
+                    double relativeMaxY = bounds.maxY() - y;
+                    double reentryY = boundaryY - Config.TRANSITION_OFFSET.getAsDouble() - relativeMaxY;
+                    dest = new TransitDestination(surfaceKey, 9.80665, true, reentryY);
                 }
             }
 
             if (dest != null) {
+                CreateStarbound.LOGGER.info(
+                        "Queueing contraption transit {} -> {} centerY={} boundsY={}..{} destY={}",
+                        dimKey.location(), dest.dimension().location(), y, bounds.minY(), bounds.maxY(), dest.y());
                 candidates.add(new TransferCandidate(subLevel, dest));
             }
         }

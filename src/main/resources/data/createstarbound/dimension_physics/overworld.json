@@ -1,0 +1,6 @@
+{
+  "dimension": "minecraft:overworld",
+  "priority": 2000,
+  "base_gravity": [0.0, -9.80665, 0.0],
+  "base_pressure": 1.0
+}

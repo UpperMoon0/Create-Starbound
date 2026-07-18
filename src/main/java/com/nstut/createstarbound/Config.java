@@ -17,6 +17,14 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 public class Config {
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
 
+    public static final ModConfigSpec.DoubleValue ASCEND_THRESHOLD = BUILDER
+            .comment("Y level where surface contraptions transfer to orbit")
+            .defineInRange("ascendThreshold", 512.0, -2048.0, 100000.0);
+
+    public static final ModConfigSpec.DoubleValue TRANSITION_OFFSET = BUILDER
+            .comment("Y clearance from the opposite transit boundary after dimension transfer")
+            .defineInRange("transitionOffset", 16.0, 0.0, 100000.0);
+
     public static final ModConfigSpec.BooleanValue LOG_DIRT_BLOCK = BUILDER
             .comment("Whether to log the dirt block on common setup")
             .define("logDirtBlock", true);
