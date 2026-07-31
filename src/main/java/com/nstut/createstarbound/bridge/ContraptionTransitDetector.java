@@ -2,7 +2,6 @@ package com.nstut.createstarbound.bridge;
 
 import com.nstut.createstarbound.CreateStarbound;
 import com.nstut.createstarbound.Config;
-import com.nstut.createstarbound.bridge.compat.StellarisCompat;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.companion.math.BoundingBox3dc;
 import dev.ryanhcode.sable.sublevel.SubLevel;
@@ -49,18 +48,16 @@ public class ContraptionTransitDetector {
             if (bounds.minY() >= boundaryY && SpaceRouteRegistry.isSurface(dimKey)) {
                 ResourceKey<Level> orbitKey = SpaceRouteRegistry.getOrbit(dimKey).orElse(null);
                 if (orbitKey != null) {
-                    TransitDestination orbit = resolveDestination(orbitKey);
                     double relativeMinY = bounds.minY() - y;
                     double orbitY = DESCEND_THRESHOLD + Config.TRANSITION_OFFSET.getAsDouble() - relativeMinY;
-                    dest = new TransitDestination(
-                            orbit.dimension(), orbit.gravityMPS2(), orbit.hasOxygen(), orbitY);
+                    dest = new TransitDestination(orbitKey, orbitY);
                 }
             } else if (bounds.maxY() <= DESCEND_THRESHOLD && SpaceRouteRegistry.isOrbit(dimKey)) {
                 ResourceKey<Level> surfaceKey = SpaceRouteRegistry.getSurface(dimKey).orElse(null);
                 if (surfaceKey != null) {
                     double relativeMaxY = bounds.maxY() - y;
                     double reentryY = boundaryY - Config.TRANSITION_OFFSET.getAsDouble() - relativeMaxY;
-                    dest = new TransitDestination(surfaceKey, 9.80665, true, reentryY);
+                    dest = new TransitDestination(surfaceKey, reentryY);
                 }
             }
 
@@ -79,12 +76,6 @@ public class ContraptionTransitDetector {
                         c.subLevel, serverLevel, c.dest.dimension(), destLevel, c.dest);
             }
         }
-    }
-
-    private static TransitDestination resolveDestination(ResourceKey<Level> dim) {
-        TransitDestination sd = StellarisCompat.getTransitDestination(dim);
-        if (sd != null) return sd;
-        return new TransitDestination(dim, 0.7, false, 128.0);
     }
 
     private record TransferCandidate(SubLevel subLevel, TransitDestination dest) {}

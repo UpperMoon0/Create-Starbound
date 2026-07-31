@@ -24,7 +24,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -125,10 +124,6 @@ public class ContraptionTransferService {
                 }
                 entity.setDeltaMovement(newVelocity);
                 transferredEntities.put(entity.getUUID(), entity);
-
-                if (entity instanceof LivingEntity living) {
-                    applyGravity(living, dest);
-                }
             } catch (Exception e) {
                 CreateStarbound.LOGGER.error("Entity transfer failed for {}", entity, e);
             }
@@ -307,17 +302,6 @@ public class ContraptionTransferService {
             }
         }
         chunk.put("sections", relocated);
-    }
-
-    private static void applyGravity(LivingEntity entity, ServerLevel dest) {
-        try {
-            Class<?> uc = Class.forName("com.st0x0ef.stellaris.common.utils.Utils");
-            uc.getMethod("handleGravityChange", LivingEntity.class, Level.class).invoke(null, entity, dest);
-        } catch (ClassNotFoundException ignored) {
-            // Stellaris not installed
-        } catch (Exception e) {
-            CreateStarbound.LOGGER.warn("Gravity apply failed", e);
-        }
     }
 
     private record EntityTransfer(Entity entity, Vec3 localPosition, Vec3 localVelocity, UUID vehicleId) {}
