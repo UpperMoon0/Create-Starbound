@@ -3,9 +3,9 @@
     "package": "com.nstut.createstarbound.mixin",
     "compatibilityLevel": "JAVA_21",
     "mixins": [
-        "SubLevelContainerMixin"
+        "SubLevelContainerMixin",
+        "MixinLevelTimeAccessCache"
     ],
     "client": [],
     "minVersion": "0.8"
 }
-

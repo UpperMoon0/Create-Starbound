@@ -95,13 +95,6 @@ config="${mod_id}.mixins.json"
     side="BOTH"
 
 [[dependencies.${mod_id}]]
-    modId="immersive_portals"
-    type="optional"
-    versionRange="[6.0.7,)"
-    ordering="NONE"
-    side="BOTH"
-
-[[dependencies.${mod_id}]]
     modId="create"
     type="required"
     versionRange="[6.0.10,)"
