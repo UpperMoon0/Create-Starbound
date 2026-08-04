@@ -89,10 +89,14 @@ configurations {
 
 dependencies {
 
-    // Local mod jars (runtime dependencies)
+    // Load ALL modpack jars for runtime testing (excluding createstarbound itself)
+    runtimeOnly fileTree(dir: modsDir, include: '*.jar', exclude: '*createstarbound*')
+
+    // Compile-time dependencies
     implementation files("${modsDir}/sable-neoforge-1.21.1-2.0.3.jar")
     implementation files("${modsDir}/create-1.21.1-6.0.10.jar")
     implementation files("${modsDir}/create-aeronautics-bundled-1.21.1-1.3.0.jar")
+
     compileOnly "net.createmod.ponder:ponder-neoforge:1.0.82+mc1.21.1"
 
     // Sable companion is jarJar'd inside Sable; only needed at compile time

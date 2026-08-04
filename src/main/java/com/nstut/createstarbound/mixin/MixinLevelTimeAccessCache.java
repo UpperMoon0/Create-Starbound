@@ -1,8 +1,8 @@
 package com.nstut.createstarbound.mixin;
 
+import com.nstut.createstarbound.util.TimeOfDayCacheEntry;
 import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -18,10 +18,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(value = Level.class, priority = 900)
 public abstract class MixinLevelTimeAccessCache {
 
-    @Shadow public abstract long getDayTime();
-
     @Unique
-    private static final ThreadLocal<CacheEntry> starbound$timeOfDayCache = ThreadLocal.withInitial(CacheEntry::new);
+    private static final ThreadLocal<TimeOfDayCacheEntry> starbound$timeOfDayCache = ThreadLocal.withInitial(TimeOfDayCacheEntry::new);
 
     @Inject(
         method = "getTimeOfDay(F)F",
@@ -29,10 +27,11 @@ public abstract class MixinLevelTimeAccessCache {
         cancellable = true
     )
     private void starbound$onGetTimeOfDayHead(float partialTick, CallbackInfoReturnable<Float> cir) {
-        CacheEntry entry = starbound$timeOfDayCache.get();
-        long currentDayTime = this.getDayTime();
+        Level self = (Level) (Object) this;
+        TimeOfDayCacheEntry entry = starbound$timeOfDayCache.get();
+        long currentDayTime = self.getLevelData() != null ? self.getLevelData().getDayTime() : 0L;
 
-        if (entry.isValid(this, currentDayTime, partialTick)) {
+        if (entry.isValid(self, currentDayTime, partialTick)) {
             cir.setReturnValue(entry.cachedValue);
         }
     }
@@ -42,28 +41,9 @@ public abstract class MixinLevelTimeAccessCache {
         at = @At("RETURN")
     )
     private void starbound$onGetTimeOfDayReturn(float partialTick, CallbackInfoReturnable<Float> cir) {
-        CacheEntry entry = starbound$timeOfDayCache.get();
-        entry.update(this, this.getDayTime(), partialTick, cir.getReturnValueF());
-    }
-
-    @Unique
-    private static class CacheEntry {
-        Object levelRef;
-        long dayTime = -1;
-        float partialTick = -1;
-        float cachedValue;
-
-        boolean isValid(Object level, long currentDayTime, float currentPartialTick) {
-            return this.levelRef == level
-                && this.dayTime == currentDayTime
-                && Float.compare(this.partialTick, currentPartialTick) == 0;
-        }
-
-        void update(Object level, long currentDayTime, float currentPartialTick, float value) {
-            this.levelRef = level;
-            this.dayTime = currentDayTime;
-            this.partialTick = currentPartialTick;
-            this.cachedValue = value;
-        }
+        Level self = (Level) (Object) this;
+        TimeOfDayCacheEntry entry = starbound$timeOfDayCache.get();
+        long currentDayTime = self.getLevelData() != null ? self.getLevelData().getDayTime() : 0L;
+        entry.update(self, currentDayTime, partialTick, cir.getReturnValueF());
     }
 }
