@@ -58,6 +58,7 @@ neoForge {
             server()
             programArgument '--nogui'
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            jvmArgument '-XX:StartFlightRecording=filename=server_profile.jfr,duration=40s,settings=profile'
         }
 
         gameTestServer {

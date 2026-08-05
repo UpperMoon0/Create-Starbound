@@ -1,6 +1,5 @@
 package com.nstut.createstarbound.mixin;
 
-import com.nstut.createstarbound.util.TimeOfDayCacheEntry;
 import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -10,16 +9,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * Factorio-Style Per-Tick Memoization Cache for Level.getTimeOfDay.
- *
- * Prevents redundant orbital celestial calculations (e.g. Cosmonautics / Orekit matrix transforms)
- * from executing hundreds of times per server tick.
- * Owned by Create: Starbound mod.
+ * Uses primitive instance fields directly on Level for zero classloader dependencies.
  */
 @Mixin(value = Level.class, priority = 900)
 public abstract class MixinLevelTimeAccessCache {
 
-    @Unique
-    private static final ThreadLocal<TimeOfDayCacheEntry> starbound$timeOfDayCache = ThreadLocal.withInitial(TimeOfDayCacheEntry::new);
+    @Unique private long cs$cachedDayTime = -1L;
+    @Unique private float cs$cachedPartialTick = -1.0F;
+    @Unique private float cs$cachedTimeOfDayValue = 0.0F;
 
     @Inject(
         method = "getTimeOfDay(F)F",
@@ -28,11 +25,10 @@ public abstract class MixinLevelTimeAccessCache {
     )
     private void starbound$onGetTimeOfDayHead(float partialTick, CallbackInfoReturnable<Float> cir) {
         Level self = (Level) (Object) this;
-        TimeOfDayCacheEntry entry = starbound$timeOfDayCache.get();
         long currentDayTime = self.getLevelData() != null ? self.getLevelData().getDayTime() : 0L;
 
-        if (entry.isValid(self, currentDayTime, partialTick)) {
-            cir.setReturnValue(entry.cachedValue);
+        if (this.cs$cachedDayTime == currentDayTime && Float.compare(this.cs$cachedPartialTick, partialTick) == 0) {
+            cir.setReturnValue(this.cs$cachedTimeOfDayValue);
         }
     }
 
@@ -42,8 +38,8 @@ public abstract class MixinLevelTimeAccessCache {
     )
     private void starbound$onGetTimeOfDayReturn(float partialTick, CallbackInfoReturnable<Float> cir) {
         Level self = (Level) (Object) this;
-        TimeOfDayCacheEntry entry = starbound$timeOfDayCache.get();
-        long currentDayTime = self.getLevelData() != null ? self.getLevelData().getDayTime() : 0L;
-        entry.update(self, currentDayTime, partialTick, cir.getReturnValueF());
+        this.cs$cachedDayTime = self.getLevelData() != null ? self.getLevelData().getDayTime() : 0L;
+        this.cs$cachedPartialTick = partialTick;
+        this.cs$cachedTimeOfDayValue = cir.getReturnValueF();
     }
 }
