@@ -3,6 +3,7 @@
     "package": "com.nstut.createstarbound.mixin",
     "compatibilityLevel": "JAVA_21",
     "mixins": [
+        "Rapier3DMixin",
         "SubLevelContainerMixin",
         "MixinLevelTimeAccessCache"
     ],
