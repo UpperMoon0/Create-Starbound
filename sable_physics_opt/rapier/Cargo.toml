@@ -23,7 +23,7 @@ dashmap = "7.0.0-rc2"
 
 [lib]
 crate-type = ["cdylib", "lib"]
-name = "sable_rapier"
+name = "sable_rapier_opt"
 path = "src/lib.rs"
 
 [[bench]]

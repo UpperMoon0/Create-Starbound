@@ -44,22 +44,28 @@ public class Rapier3DMixin {
         }
 
         try {
-            // First try loading it as a loose file from the local workspace during dev
-            Path localDevPath = Paths.get("sable_physics_opt", "target", "release", "sable_rapier" + ext).toAbsolutePath();
+            // First try loading local DEV compiled DLL from target/release
+            Path localDevPath = Paths.get("sable_physics_opt", "target", "release", "sable_rapier_opt" + ext).toAbsolutePath();
+            if (!Files.exists(localDevPath)) {
+                localDevPath = Paths.get("..", "Create-Starbound", "sable_physics_opt", "target", "release", "sable_rapier_opt" + ext).toAbsolutePath();
+            }
+
             if (Files.exists(localDevPath)) {
-                System.out.println("[Create-Starbound] Loading local DEV optimized Sable Rapier from " + localDevPath);
+                System.out.println("[Create-Starbound] Found local DEV optimized Sable Rapier at " + localDevPath);
+                System.out.println("[Create-Starbound] Loading optimized Sable Rapier from " + localDevPath);
                 System.load(localDevPath.toString());
                 ci.cancel();
                 return;
             }
 
-            // Fallback to loading it from resources when packaged in the mod jar
+            // Fallback to loading from resources in mod jar
             try (InputStream is = Rapier3DMixin.class.getResourceAsStream("/natives/sable_rapier_opt/" + nativeName)) {
                 if (is != null) {
                     Path tempDir = Files.createTempDirectory("sable_rapier_opt");
                     Path tempFile = tempDir.resolve(nativeName);
                     Files.copy(is, tempFile, StandardCopyOption.REPLACE_EXISTING);
-                    System.out.println("[Create-Starbound] Loading optimized Sable Rapier from " + tempFile);
+
+                    System.out.println("[Create-Starbound] Loading bundled optimized Sable Rapier from " + tempFile);
                     System.load(tempFile.toAbsolutePath().toString());
                     ci.cancel();
                     return;

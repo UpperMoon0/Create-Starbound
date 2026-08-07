@@ -4,9 +4,9 @@ use marten::octree::SubLevelOctree;
 use rapier3d::glamx::{DVec3, IVec3};
 use rapier3d::math::Pose3;
 use rapier3d::prelude::ColliderHandle;
-use sable_rapier::ActiveLevelColliderInfo;
-use sable_rapier::algo::{DEFAULT_COLLISION_PARALLEL_CUTOFF, find_collision_pairs};
-use sable_rapier::scene::SableSceneData;
+use sable_rapier_opt::ActiveLevelColliderInfo;
+use sable_rapier_opt::algo::{DEFAULT_COLLISION_PARALLEL_CUTOFF, find_collision_pairs};
+use sable_rapier_opt::scene::SableSceneData;
 use std::collections::HashMap;
 use std::hint::black_box;
 

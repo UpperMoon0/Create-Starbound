@@ -5,7 +5,9 @@
     "mixins": [
         "Rapier3DMixin",
         "SubLevelContainerMixin",
-        "MixinLevelTimeAccessCache"
+        "MixinLevelTimeAccessCache",
+        "MixinSubLevelPhysicsSystem",
+        "MixinServerSubLevelContainerEmptyTickOpt"
     ],
     "client": [],
     "minVersion": "0.8"

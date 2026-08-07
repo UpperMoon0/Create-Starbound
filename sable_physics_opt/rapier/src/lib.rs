@@ -314,6 +314,7 @@ pub extern "system" fn Java_dev_ryanhcode_sable_physics_impl_rapier_Rapier3D_ini
     universal_drag: jdouble,
 ) -> jlong {
     PHYSICS_STATE.get_or_init(|| {
+        let _ = rayon::ThreadPoolBuilder::new().build_global();
         let colors = ColoredLevelConfig::new()
             .info(Color::Green)
             .error(Color::Red)
@@ -337,7 +338,6 @@ pub extern "system" fn Java_dev_ryanhcode_sable_physics_impl_rapier_Rapier3D_ini
         RwLock::new(PhysicsState {
             integration_parameters: IntegrationParameters {
                 dt: 1.0 / 20.0,
-
                 max_ccd_substeps: 3,
                 normalized_prediction_distance: 0.005,
 
